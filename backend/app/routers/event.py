@@ -1,5 +1,6 @@
 from uuid import UUID
-
+from app.schemas.event import AddSeatsRequest
+from app.services.event_service import SeatLimitError
 from fastapi import (
     APIRouter,
     Depends,
@@ -80,7 +81,35 @@ def book_event(
             detail=str(exc)
         ) from exc
 
+@router.post(
+    "/{event_id}/add-seats",
+    response_model=EventResponse
+)
+def add_seats(
+    event_id: UUID,
+    data: AddSeatsRequest,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
 
+    try:
+        return EventService(db).add_seats(
+            event_id,
+            data.seats
+        )
+
+    except EventNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc)
+        ) from exc
+
+    except SeatLimitError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc)
+        ) from exc
+        
 @router.post(
     "",
     response_model=EventResponse,

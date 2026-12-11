@@ -71,7 +71,17 @@ class EventResponse(EventCreate):
     model_config = ConfigDict(
         from_attributes=True
     )
+class AddSeatsRequest(BaseModel):
 
+    model_config = ConfigDict(
+        extra="forbid"
+    )
+
+    seats: int = Field(
+        gt=0,
+        le=2147483647,
+        strict=True
+    )
 class EventSearch(BaseModel):
 
     model_config = ConfigDict(

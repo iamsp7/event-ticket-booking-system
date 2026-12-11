@@ -15,6 +15,8 @@ class EventNotFoundError(Exception):
 class DuplicateEventCodeError(Exception):
     pass
 
+class SeatLimitError(Exception):
+    pass
 
 class EventService:
 
@@ -110,3 +112,34 @@ class EventService:
     def search_events(self, filters: EventSearch):
 
         return self.repository.search(filters)
+    
+    def add_seats(
+        self,
+        event_id: UUID,
+        seats: int
+    ):
+
+        try:
+            event = self.repository.get_by_id_for_update(
+                event_id
+            )
+
+            if event is None:
+                raise EventNotFoundError("Event not found")
+
+            if event.seats_available + seats > 2147483647:
+                raise SeatLimitError(
+                    "Maximum seat limit exceeded"
+                )
+
+            event.seats_available += seats
+
+            self.db.commit()
+
+        except Exception:
+            self.db.rollback()
+            raise
+
+        self.db.refresh(event)
+
+        return event
