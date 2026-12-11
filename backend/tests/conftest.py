@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-
+from sqlalchemy.pool import NullPool
 from app.core.config import settings
 from app.db.database import Base, get_db
 from app.models.user import User
@@ -19,7 +19,7 @@ from app.core.security import (
 
 test_engine = create_engine(
     settings.TEST_DATABASE_URL,
-    pool_pre_ping=True
+    poolclass=NullPool
 )
 
 TestingSessionLocal = sessionmaker(

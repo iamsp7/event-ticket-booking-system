@@ -13,10 +13,22 @@ from pydantic import (
 class EventCreate(BaseModel):
 
     model_config = ConfigDict(
-        extra="forbid",
-        str_strip_whitespace=True
-    )
-
+    extra="forbid",
+    str_strip_whitespace=True,
+    json_schema_extra={
+        "examples": [
+            {
+                "event_code": "EVT001",
+                "name": "Music Festival",
+                "venue": "Pune",
+                "category": "Music",
+                "event_datetime": "2026-12-25T18:00:00+05:30",
+                "ticket_price": "499.00",
+                "seats_available": 100
+            }
+        ]
+    }
+)
     event_code: str = Field(
         min_length=1, max_length=50
     )
