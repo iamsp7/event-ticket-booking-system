@@ -8,6 +8,7 @@ from pydantic import (
     ConfigDict,
     AwareDatetime
 )
+from datetime import date
 
 
 class EventCreate(BaseModel):
@@ -90,9 +91,8 @@ class EventSearch(BaseModel):
         default=None, max_length=50
     )
 
-    start_date: AwareDatetime | None = None
-
-    end_date: AwareDatetime | None = None
+    start_date: date | None = None
+    end_date: date | None = None
 
     min_price: Decimal | None = Field(
         default=None, ge=0

@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from app.models.event import Event
-
+from zoneinfo import ZoneInfo
 
 @pytest.fixture
 def search_events(db_session):
@@ -120,17 +120,17 @@ def test_search_by_price_range(
 def test_search_by_date_range(
     client, user_headers, search_events
 ):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
 
     response = client.get(
         "/api/events/search",
         params={
             "start_date": (
                 now + timedelta(days=5)
-            ).isoformat(),
+            ).date().isoformat(),
             "end_date": (
                 now + timedelta(days=15)
-            ).isoformat()
+            ).date().isoformat()
         },
         headers=user_headers
     )

@@ -1,5 +1,6 @@
 from uuid import UUID
-from datetime import datetime, timezone
+from datetime import datetime, timezone, time, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -55,9 +56,10 @@ class EventRepository:
     def search(self, filters: EventSearch):
 
         statement = select(Event).where(
-            Event.event_datetime
-            > datetime.now(timezone.utc)
+            Event.event_datetime > datetime.now(timezone.utc)
         )
+
+        event_timezone = ZoneInfo("Asia/Kolkata")
 
         if filters.name:
             statement = statement.where(
@@ -86,13 +88,25 @@ class EventRepository:
             )
 
         if filters.start_date is not None:
+            start = datetime.combine(
+                filters.start_date,
+                time.min,
+                tzinfo=event_timezone
+            )
+
             statement = statement.where(
-                Event.event_datetime >= filters.start_date
+                Event.event_datetime >= start
             )
 
         if filters.end_date is not None:
+            end = datetime.combine(
+                filters.end_date + timedelta(days=1),
+                time.min,
+                tzinfo=event_timezone
+            )
+
             statement = statement.where(
-                Event.event_datetime <= filters.end_date
+                Event.event_datetime < end
             )
 
         if filters.min_price is not None:
