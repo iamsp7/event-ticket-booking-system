@@ -124,3 +124,113 @@ def test_cannot_register_as_admin(client, db_session):
     )
 
     assert user is None
+
+    import jwt
+
+from app.core.config import settings
+
+
+def test_login_success(client):
+    client.post(
+        "/api/auth/register",
+        json=registration_data()
+    )
+
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "test@example.com",
+            "password": "Password123"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert "access_token" in data
+    assert data["token_type"] == "bearer"
+
+
+def test_login_wrong_password(client):
+    client.post(
+        "/api/auth/register",
+        json=registration_data()
+    )
+
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "test@example.com",
+            "password": "WrongPassword123"
+        }
+    )
+
+    assert response.status_code == 401
+
+
+def test_login_unregistered_email(client):
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "unknown@example.com",
+            "password": "Password123"
+        }
+    )
+
+    assert response.status_code == 401
+
+
+def test_login_invalid_email(client):
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "invalid-email",
+            "password": "Password123"
+        }
+    )
+
+    assert response.status_code == 422
+
+
+def test_login_missing_password(client):
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "test@example.com"
+        }
+    )
+
+    assert response.status_code == 422
+
+
+def test_jwt_token_claims(client):
+    registration = client.post(
+        "/api/auth/register",
+        json=registration_data()
+    )
+
+    assert registration.status_code == 201
+
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "test@example.com",
+            "password": "Password123"
+        }
+    )
+
+    assert response.status_code == 200
+
+    token = response.json()["access_token"]
+
+    payload = jwt.decode(
+        token,
+        settings.SECRET_KEY,
+        algorithms=[settings.ALGORITHM]
+    )
+
+    assert payload["sub"] == registration.json()["id"]
+    assert payload["role"] == "USER"
+    assert "exp" in payload
+    assert "iat" in payload
