@@ -7,6 +7,9 @@ from fastapi import (
     status,
     Response
 )
+from typing import Annotated
+from fastapi import Query
+from app.schemas.event import EventSearch
 
 from sqlalchemy.orm import Session
 
@@ -67,6 +70,17 @@ def get_events(
 ):
     return EventService(db).get_events()
 
+@router.get(
+    "/search",
+    response_model=list[EventResponse]
+)
+def search_events(
+    filters: Annotated[EventSearch, Query()],
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+
+    return EventService(db).search_events(filters)
 
 @router.put(
     "/{event_id}",

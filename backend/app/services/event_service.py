@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from app.models.event import Event
 from app.schemas.event import EventCreate, EventUpdate
 from app.repositories.event_repository import EventRepository
-
+from app.schemas.event import EventSearch
 
 class EventNotFoundError(Exception):
     pass
@@ -106,3 +106,7 @@ class EventService:
 
         self.repository.delete(event)
         self.db.commit()
+    
+    def search_events(self, filters: EventSearch):
+
+        return self.repository.search(filters)

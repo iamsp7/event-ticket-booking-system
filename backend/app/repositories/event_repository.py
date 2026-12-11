@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.event import Event
-
+from app.schemas.event import EventSearch
 
 class EventRepository:
 
@@ -51,3 +51,62 @@ class EventRepository:
     def delete(self, event: Event):
         self.db.delete(event)
         self.db.flush()
+
+    def search(self, filters: EventSearch):
+
+        statement = select(Event).where(
+            Event.event_datetime
+            > datetime.now(timezone.utc)
+        )
+
+        if filters.name:
+            statement = statement.where(
+                Event.name.icontains(
+                    filters.name,
+                    autoescape=True
+                )
+            )
+
+        if filters.venue:
+            statement = statement.where(
+                Event.venue.icontains(
+                    filters.venue,
+                    autoescape=True
+                )
+            )
+
+        if filters.category:
+            statement = statement.where(
+                Event.category.ilike(
+                    filters.category.replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_"),
+                    escape="\\"
+                )
+            )
+
+        if filters.start_date is not None:
+            statement = statement.where(
+                Event.event_datetime >= filters.start_date
+            )
+
+        if filters.end_date is not None:
+            statement = statement.where(
+                Event.event_datetime <= filters.end_date
+            )
+
+        if filters.min_price is not None:
+            statement = statement.where(
+                Event.ticket_price >= filters.min_price
+            )
+
+        if filters.max_price is not None:
+            statement = statement.where(
+                Event.ticket_price <= filters.max_price
+            )
+
+        statement = statement.order_by(
+            Event.event_datetime.asc()
+        )
+
+        return self.db.scalars(statement).all()
