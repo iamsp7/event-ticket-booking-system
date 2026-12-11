@@ -5,13 +5,45 @@ from app.models.user import User, UserRole
 from app.schemas.auth import UserRegister
 from app.core.security import hash_password
 from app.repositories.user_repository import UserRepository
+from app.schemas.auth import UserLogin
 
+from app.core.security import (
+    verify_password,
+    create_access_token
+)
 
 class DuplicateEmailError(Exception):
     pass
 
+class InvalidCredentialsError(Exception):
+    pass
 
 class AuthService:
+
+    def login(self, data: UserLogin) -> dict:
+
+        email = data.email.lower()
+
+        user = self.repository.get_by_email(email)
+
+        if not user or not verify_password(
+            data.password,
+            user.password_hash
+        ):
+            raise InvalidCredentialsError(
+                "Invalid email or password"
+            )
+
+        access_token = create_access_token(
+            user_id=str(user.id),
+            role=user.role.value
+        )
+
+        return {
+            "access_token": access_token,
+            "token_type": "bearer"
+        }
+
 
     def __init__(self, db: Session):
         self.db = db

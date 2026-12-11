@@ -2,6 +2,9 @@ import pytest
 
 from sqlalchemy import select
 from app.models.user import User, UserRole
+import jwt
+
+from app.core.config import settings
 
 
 def registration_data():
@@ -125,10 +128,7 @@ def test_cannot_register_as_admin(client, db_session):
 
     assert user is None
 
-    import jwt
-
-from app.core.config import settings
-
+    
 
 def test_login_success(client):
     client.post(
