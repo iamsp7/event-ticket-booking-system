@@ -52,6 +52,18 @@ class EventRepository:
     def delete(self, event: Event):
         self.db.delete(event)
         self.db.flush()
+        
+
+    def get_by_id_for_update(self, event_id: UUID):
+
+        statement = (
+            select(Event)
+            .where(Event.id == event_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+
+        return self.db.scalar(statement)
 
     def search(self, filters: EventSearch):
 

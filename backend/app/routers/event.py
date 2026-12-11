@@ -33,11 +33,52 @@ from app.services.event_service import (
     DuplicateEventCodeError
 )
 
+from app.schemas.booking import (
+    BookingCreate,
+    BookingResponse
+)
+
+from app.services.booking_service import (
+    BookingService,
+    InsufficientSeatsError,
+    EventStartedError
+)
 
 router = APIRouter(
     prefix="/api/events",
     tags=["Events"]
 )
+
+@router.post(
+    "/{event_id}/book",
+    response_model=BookingResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def book_event(
+    event_id: UUID,
+    data: BookingCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+
+    try:
+        return BookingService(db).book_event(
+            event_id,
+            user.id,
+            data
+        )
+
+    except EventNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc)
+        ) from exc
+
+    except (InsufficientSeatsError, EventStartedError) as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc)
+        ) from exc
 
 
 @router.post(

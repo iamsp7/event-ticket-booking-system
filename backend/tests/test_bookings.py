@@ -229,4 +229,4 @@ def test_booking_price_remains_unchanged(
 
     booking = db_session.scalar(select(Booking))
 
-    assert booking.total_price == Decimal("1000.00")
+    assert booking.total_price == Decimal("1000.00")    
