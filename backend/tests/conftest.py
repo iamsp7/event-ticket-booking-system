@@ -10,7 +10,7 @@ from app.models.user import User
 from app.main import app
 from app.models.event import Event
 from app.models.user import UserRole
-
+from app.models.booking import Booking
 
 from app.core.security import (
     hash_password,
