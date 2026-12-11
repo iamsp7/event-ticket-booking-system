@@ -230,3 +230,151 @@ def test_booking_price_remains_unchanged(
     booking = db_session.scalar(select(Booking))
 
     assert booking.total_price == Decimal("1000.00")    
+
+def test_admin_can_add_seats(
+    client, admin_headers, bookable_event, db_session
+):
+    response = client.post(
+        f"/api/events/{bookable_event.id}/add-seats",
+        json={"seats": 50},
+        headers=admin_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 150
+
+    db_session.refresh(bookable_event)
+
+    assert bookable_event.seats_available == 150
+
+
+def test_user_cannot_add_seats(
+    client, user_headers, bookable_event
+):
+    response = client.post(
+        f"/api/events/{bookable_event.id}/add-seats",
+        json={"seats": 50},
+        headers=user_headers
+    )
+
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize("seats", [
+    0, -10, 2.5, "50", True
+])
+def test_invalid_add_seats(
+    client, admin_headers, bookable_event,
+    db_session, seats
+):
+    response = client.post(
+        f"/api/events/{bookable_event.id}/add-seats",
+        json={"seats": seats},
+        headers=admin_headers
+    )
+
+    assert response.status_code == 422
+
+    db_session.refresh(bookable_event)
+
+    assert bookable_event.seats_available == 100
+
+
+def test_add_seats_nonexistent_event(
+    client, admin_headers
+):
+    response = client.post(
+        "/api/events/00000000-0000-0000-0000-000000000000/add-seats",
+        json={"seats": 50},
+        headers=admin_headers
+    )
+
+    assert response.status_code == 404
+
+
+def test_add_seats_requires_authentication(
+    client, bookable_event
+):
+    response = client.post(
+        f"/api/events/{bookable_event.id}/add-seats",
+        json={"seats": 50}
+    )
+
+    assert response.status_code == 401
+
+
+def test_add_seats_overflow(
+    client, admin_headers, bookable_event, db_session
+):
+    response = client.post(
+        f"/api/events/{bookable_event.id}/add-seats",
+        json={"seats": 2147483647},
+        headers=admin_headers
+    )
+
+    assert response.status_code == 409
+
+    db_session.refresh(bookable_event)
+
+    assert bookable_event.seats_available == 100
+
+def test_get_my_bookings(
+    client, user_headers, bookable_event
+):
+    created = client.post(
+        f"/api/events/{bookable_event.id}/book",
+        json={"tickets": 2},
+        headers=user_headers
+    )
+
+    assert created.status_code == 201
+
+    response = client.get(
+        "/api/bookings/me",
+        headers=user_headers
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 1
+    assert data[0]["id"] == created.json()["id"]
+
+
+def test_my_bookings_empty(client, user_headers):
+
+    response = client.get(
+        "/api/bookings/me",
+        headers=user_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_cannot_view_other_users_bookings(
+    client, user_headers, admin_headers, bookable_event
+):
+    created = client.post(
+        f"/api/events/{bookable_event.id}/book",
+        json={"tickets": 2},
+        headers=admin_headers
+    )
+
+    assert created.status_code == 201
+
+    response = client.get(
+        "/api/bookings/me",
+        headers=user_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_my_bookings_requires_authentication(client):
+
+    response = client.get("/api/bookings/me")
+
+    assert response.status_code == 401
