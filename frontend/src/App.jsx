@@ -18,11 +18,12 @@
 // }
 
 // export default App;
-
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
+
+import MainLayout from "./layouts/MainLayout";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -35,6 +36,7 @@ import NotFound from "./pages/NotFound";
 function App() {
   return (
     <Routes>
+
       <Route
         path="/"
         element={<Navigate to="/login" replace />}
@@ -60,51 +62,49 @@ function App() {
         }
       />
 
-      {/* Shared Authenticated Routes */}
+      {/* Authenticated Application Layout */}
 
       <Route
-        path="/events"
         element={
           <ProtectedRoute allowedRoles={["USER", "ADMIN"]}>
-            <Events />
+            <MainLayout />
           </ProtectedRoute>
         }
-      />
+      >
 
-      <Route
-        path="/events/:id"
-        element={
-          <ProtectedRoute allowedRoles={["USER", "ADMIN"]}>
-            <EventDetails />
-          </ProtectedRoute>
-        }
-      />
+        <Route path="/events" element={<Events />} />
 
-      {/* User Routes */}
+        <Route
+          path="/events/:id"
+          element={<EventDetails />}
+        />
 
-      <Route
-        path="/my-bookings"
-        element={
-          <ProtectedRoute allowedRoles={["USER"]}>
-            <MyBookings />
-          </ProtectedRoute>
-        }
-      />
+        {/* User Routes */}
 
-      {/* Admin Routes */}
+        <Route
+          path="/my-bookings"
+          element={
+            <ProtectedRoute allowedRoles={["USER"]}>
+              <MyBookings />
+            </ProtectedRoute>
+          }
+        />
 
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRoles={["ADMIN"]}>
-            <AdminDashboard />
-          </ProtectedRoute>
-        }
-      />
+        {/* Admin Routes */}
 
-      {/* Fallback Route */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+      </Route>
 
       <Route path="*" element={<NotFound />} />
+
     </Routes>
   );
 }
