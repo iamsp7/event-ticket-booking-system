@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Frontend
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+
+# Backend
+.venv/
+__pycache__/
+.pytest_cache/
