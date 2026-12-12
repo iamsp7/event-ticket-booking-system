@@ -10,7 +10,7 @@ from pydantic import (
 )
 from datetime import date
 
-
+from datetime import datetime
 class EventCreate(BaseModel):
 
     model_config = ConfigDict(
@@ -65,12 +65,27 @@ class EventUpdate(EventCreate):
     pass
 
 
-class EventResponse(EventCreate):
-    id: UUID
+# class EventResponse(EventCreate):
+#     id: UUID
 
-    model_config = ConfigDict(
-        from_attributes=True
-    )
+#     model_config = ConfigDict(
+#         from_attributes=True
+#     )
+
+
+class EventResponse(BaseModel):
+
+    id: UUID
+    event_code: str
+    name: str
+    category: str
+    venue: str
+    event_datetime: datetime
+    ticket_price: Decimal
+    seats_available: int
+
+    model_config = ConfigDict(from_attributes=True)
+
 class AddSeatsRequest(BaseModel):
 
     model_config = ConfigDict(
