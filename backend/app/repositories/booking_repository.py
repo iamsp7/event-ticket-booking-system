@@ -31,3 +31,14 @@ class BookingRepository:
         )
 
         return self.db.scalars(statement).all()
+    
+    def get_by_id_for_update(self, booking_id: UUID):
+
+        statement = (
+            select(Booking)
+            .where(Booking.id == booking_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+
+        return self.db.scalar(statement)
