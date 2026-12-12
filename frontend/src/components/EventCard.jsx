@@ -149,7 +149,7 @@ export default function EventCard({ event }) {
           </div>
 
           <Link
-            to={`/events/${encodeURIComponent(event.event_code)}`}
+            to={`/events/${event.id}`}
             className="flex items-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-500 px-4 py-2.5 text-sm font-medium transition"
           >
             View event

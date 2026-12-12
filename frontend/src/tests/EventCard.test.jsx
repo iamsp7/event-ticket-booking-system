@@ -6,6 +6,7 @@ import EventCard from "../components/EventCard";
 
 describe("EventCard", () => {
   const mockEvent = {
+    id: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
     event_code: "EVT001",
     name: "Music Festival",
     category: "Music",
@@ -24,30 +25,35 @@ describe("EventCard", () => {
 
   it("should display event name", () => {
     renderCard();
+
     expect(screen.getByText("Music Festival"))
       .toBeInTheDocument();
   });
 
   it("should display event category", () => {
     renderCard();
+
     expect(screen.getByText("Music"))
       .toBeInTheDocument();
   });
 
   it("should display event venue", () => {
     renderCard();
+
     expect(screen.getByText("Pune"))
       .toBeInTheDocument();
   });
 
   it("should format the ticket price", () => {
     renderCard();
+
     expect(screen.getByText("₹499"))
       .toBeInTheDocument();
   });
 
   it("should display available seats", () => {
     renderCard();
+
     expect(screen.getByText("100 seats available"))
       .toBeInTheDocument();
   });
@@ -62,12 +68,15 @@ describe("EventCard", () => {
       .toBeInTheDocument();
   });
 
-  it("should link to event details using event code", () => {
+  it("should link to event details using event UUID", () => {
     renderCard();
 
     expect(
       screen.getByRole("link", { name: /view event/i })
-    ).toHaveAttribute("href", "/events/EVT001");
+    ).toHaveAttribute(
+      "href",
+      `/events/${mockEvent.id}`
+    );
   });
 
   it("should display the event date", () => {

@@ -16,26 +16,27 @@ vi.mock("../api/eventApi");
 
 describe("Events Dashboard", () => {
   const mockEvents = [
-    {
-      event_code: "EVT001",
-      name: "Music Festival",
-      category: "Music",
-      venue: "Pune",
-      event_datetime: "2026-12-25T18:00:00+05:30",
-      seats_available: 100,
-      ticket_price: "499.00",
-    },
-    {
-      event_code: "EVT002",
-      name: "Tech Conference",
-      category: "Technology",
-      venue: "Mumbai",
-      event_datetime: "2026-12-26T10:00:00+05:30",
-      seats_available: 50,
-      ticket_price: "999.00",
-    },
-  ];
-
+  {
+    id: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    event_code: "EVT001",
+    name: "Music Festival",
+    category: "Music",
+    venue: "Pune",
+    event_datetime: "2026-12-25T18:00:00+05:30",
+    seats_available: 100,
+    ticket_price: "499.00",
+  },
+  {
+    id: "4fa85f64-5717-4562-b3fc-2c963f66afa7",
+    event_code: "EVT002",
+    name: "Tech Conference",
+    category: "Technology",
+    venue: "Mumbai",
+    event_datetime: "2026-12-26T10:00:00+05:30",
+    seats_available: 50,
+    ticket_price: "999.00",
+  },
+];
   beforeEach(() => {
     vi.resetAllMocks();
     eventApi.getEvents.mockResolvedValue(mockEvents);
